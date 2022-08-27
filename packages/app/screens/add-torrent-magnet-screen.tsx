@@ -6,7 +6,7 @@ import {
   NativeStackScreenProps,
 } from "@react-navigation/native-stack";
 import * as Clipboard from "expo-clipboard";
-import { Instance, decode } from "magnet-uri";
+import { MagnetData, magnetDecode } from "@ctrl/magnet-link";
 
 import Text from "../components/text";
 import View from "../components/view";
@@ -16,10 +16,6 @@ import { useTheme } from "../hooks/use-theme-color";
 import { RootStackParamList } from "../types";
 import { useAddTorrent, useFreeSpace } from "../hooks/use-transmission";
 import { formatSize } from "../utils/formatters";
-
-const isString = (v: string | string[]): v is string => {
-  return typeof v === "string";
-};
 
 export default function AddTorrentMagnetScreen() {
   const {
@@ -37,7 +33,7 @@ export default function AddTorrentMagnetScreen() {
   const [state, setState] = React.useState<{
     error?: string;
     url?: string;
-    data?: Instance;
+    data?: MagnetData;
     sending?: boolean;
   }>({ sending: false });
 
@@ -46,7 +42,7 @@ export default function AddTorrentMagnetScreen() {
       setState({
         url,
         error: undefined,
-        data: decode(url),
+        data: magnetDecode(url),
       });
     }
   }, [url]);
@@ -54,7 +50,7 @@ export default function AddTorrentMagnetScreen() {
   const onPaste = React.useCallback(async () => {
     const text = await Clipboard.getStringAsync();
     if (text.startsWith("magnet:")) {
-      setState({ url: text, error: undefined, data: decode(text as string) });
+      setState({ url: text, error: undefined, data: magnetDecode(text) });
     } else {
       setState({ error: "Invalid Magnet URL" });
     }
@@ -74,18 +70,25 @@ export default function AddTorrentMagnetScreen() {
   }, [state]);
 
   const magnet = React.useMemo(() => {
-    const { dn, xt, tr } = state.data ?? {};
+    const { dn, xt, tr, xl } = state.data ?? {};
 
     return [
       {
         field: "Name",
-        value: dn ? (isString(dn) ? dn : dn.join(", ")) : "...",
+        value: dn ? dn.toString() : "...",
       },
       {
         field: "Hash",
-        value: xt ? (isString(xt) ? xt : xt.join(", ")) : "...",
+        value: xt ? xt.toString() : "...",
       },
-      { field: "Trackers", value: tr ? (isString(tr) ? 1 : tr.length) : "..." },
+      {
+        field: "Size",
+        value: xl ? formatSize(+xl) : "...",
+      },
+      {
+        field: "Trackers",
+        value: tr ? (typeof tr === "string" ? 1 : tr.length) : "...",
+      },
     ];
   }, [state.data]);
 
