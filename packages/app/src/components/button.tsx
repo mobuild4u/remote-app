@@ -3,10 +3,11 @@ import { StyleSheet } from "react-native";
 
 import Text from "./text";
 import Pressable, { PressableProps } from "./pressable";
-import { useTheme } from "../hooks/use-theme-color";
+import { useTheme } from "~/hooks/use-theme-color";
 
 export type ButtonProps = {
   title: string;
+  variant?: "primary" | "outline";
 } & PressableProps;
 
 export default React.memo(function Button({
@@ -14,6 +15,7 @@ export default React.memo(function Button({
   title,
   disabled,
   onPress,
+  variant = "primary",
   ...props
 }: ButtonProps) {
   const { text, lightGray, background, gray } = useTheme();
@@ -21,14 +23,24 @@ export default React.memo(function Button({
     <Pressable
       style={[
         styles.button,
-        { backgroundColor: disabled ? gray : text },
+        {
+          backgroundColor: disabled
+            ? gray
+            : variant === "primary"
+            ? text
+            : background,
+        },
+        variant === "primary" ? {} : { borderWidth: 2 },
         style,
       ]}
       disabled={disabled}
       onPress={disabled ? undefined : onPress}
       {...props}
     >
-      <Text color={disabled ? lightGray : background} style={styles.buttonText}>
+      <Text
+        color={disabled ? lightGray : variant === "primary" ? background : text}
+        style={styles.buttonText}
+      >
         {title}
       </Text>
     </Pressable>
@@ -43,7 +55,6 @@ const styles = StyleSheet.create({
     padding: 8,
     paddingHorizontal: 16,
     height: 48,
-    marginBottom: 24,
     borderRadius: 8,
   },
   buttonText: {
