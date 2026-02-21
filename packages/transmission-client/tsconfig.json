@@ -1,7 +1,5 @@
 {
   "compilerOptions": {
-    "declarationDir": "dist",
-    "outDir": "dist",
     "module": "esnext",
     "target": "es6",
     "lib": ["es6", "dom"],
@@ -20,5 +18,5 @@
     "allowSyntheticDefaultImports": true
   },
   "include": ["src"],
-  "exclude": ["lib"]
+  "exclude": ["dist", "test"]
 }
